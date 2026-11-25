@@ -1,18 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
-import { Clock, Tag, UtensilsCrossed, Circle, CheckCircle2 } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Clock, Tag, UtensilsCrossed, ListChecks, Circle, CheckCircle2 } from "lucide-react";
 import type { WorkshopFull } from "@/types/content";
+
+/** Turns **bold** in a line of text into bold type. Nothing else is interpreted. */
+function renderBold(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.length > 4 && part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={i} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
 
 export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
   const t = useTranslations("Workshops");
+  const locale = useLocale();
+  const router = useRouter();
   const [selectedDate, setSelectedDate] = useState("");
-  const [booked, setBooked] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState<{ reference: string; email: string } | null>(null);
 
-  if (booked) {
+  const canSubmit = Boolean(selectedDate && name.trim() && email.trim() && phone.trim());
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!canSubmit || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/workshop-register", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: workshop.slug, dateValue: selectedDate, name, email, phone, note, locale }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        if (data?.code === "date_unavailable") router.refresh(); // reload the dates on offer
+        throw new Error(data?.error ?? t("errGeneric"));
+      }
+      setDone({ reference: data.reference, email });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("errGeneric"));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (done) {
     const chosen = workshop.dates.find((d) => d.value === selectedDate);
     return (
       <div className="flex flex-col items-center justify-center px-6 py-24 text-center">
@@ -21,9 +68,11 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
           {t("booked")}
         </h2>
         <p className="mb-2 text-[15px] text-ink-muted">{workshop.title}</p>
-        <p className="font-display text-[15px] font-bold text-teal">
+        <p className="mb-5 font-display text-[15px] font-bold text-teal">
           {chosen?.label}
         </p>
+        <p className="mb-1 max-w-[440px] text-[15px] leading-relaxed text-ink-muted">{t("bookedText", { email: done.email })}</p>
+        <p className="text-xs text-ink-muted">{t("reference", { ref: done.reference })}</p>
         <Link href="/" className="btn-primary mt-8 !rounded-full">
           {t("back")}
         </Link>
@@ -74,22 +123,24 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
           ))}
         </div>
 
-        {/* Menu */}
+        {/* Menu (or a custom list such as "The Experience Flow") */}
         {workshop.menu && (
           <div className="rounded-2xl border border-line/15 bg-white p-7">
             <h2 className="mb-5 flex items-center gap-2.5 font-serif text-2xl font-medium text-teal">
-              <UtensilsCrossed size={22} strokeWidth={1.75} /> {t("menu")}
+              {workshop.menuTitle ? <ListChecks size={22} strokeWidth={1.75} /> : <UtensilsCrossed size={22} strokeWidth={1.75} />}{" "}
+              {workshop.menuTitle || t("menu")}
             </h2>
             <div className="flex flex-col gap-3">
               {workshop.menu.map((item, i) => (
                 <div key={i} className="flex items-start gap-3">
-                  <Circle
-                    size={8}
-                    strokeWidth={0}
-                    fill="currentColor"
-                    className="mt-2 shrink-0 text-teal"
-                  />
-                  <p className="text-sm leading-relaxed text-ink">{item}</p>
+                  {workshop.menuNumbered ? (
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal text-[11px] font-bold text-white">
+                      {i + 1}
+                    </span>
+                  ) : (
+                    <Circle size={8} strokeWidth={0} fill="currentColor" className="mt-2 shrink-0 text-teal" />
+                  )}
+                  <p className="text-sm leading-relaxed text-ink">{renderBold(item)}</p>
                 </div>
               ))}
             </div>
@@ -110,38 +161,70 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
           </div>
         )}
 
-        {/* Booking */}
+        {/* Registration */}
         <div className="rounded-2xl border border-line/15 bg-white p-8">
           <h2 className="mb-6 font-serif text-2xl font-medium text-teal">
             {t("selectTitle")}
           </h2>
-          <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {workshop.dates.map((d) => (
+          {workshop.dates.length === 0 ? (
+            <p className="mb-6 text-[15px] leading-relaxed text-ink-muted">{t("noDates")}</p>
+          ) : (
+            <form onSubmit={submit}>
+              <div role="radiogroup" aria-label={t("selectTitle")} className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {workshop.dates.map((d) => (
+                  <button
+                    key={d.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedDate === d.value}
+                    onClick={() => setSelectedDate(d.value)}
+                    className={`rounded-[10px] border-2 px-4.5 py-3.5 text-left text-sm transition-all ${
+                      selectedDate === d.value
+                        ? "border-teal bg-teal/10 font-bold text-teal"
+                        : "border-line text-ink hover:border-teal/40"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-semibold text-ink">{t("nameLabel")} *</span>
+                  <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} required />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-semibold text-ink">{t("phoneLabel")} *</span>
+                  <input className="field" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={40} required />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="mb-1.5 block text-[13px] font-semibold text-ink">{t("emailLabel")} *</span>
+                  <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="mb-1.5 block text-[13px] font-semibold text-ink">{t("noteLabel")}</span>
+                  <textarea className="field min-h-[84px]" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+                </label>
+              </div>
+
+              {error && (
+                <p role="alert" className="mb-4 text-center text-[13px] text-clay">
+                  {error}
+                </p>
+              )}
+
               <button
-                key={d.value}
-                type="button"
-                onClick={() => setSelectedDate(d.value)}
-                className={`rounded-[10px] border-2 px-4.5 py-3.5 text-left text-sm transition-all ${
-                  selectedDate === d.value
-                    ? "border-teal bg-teal/10 font-bold text-teal"
-                    : "border-line text-ink hover:border-teal/40"
+                type="submit"
+                disabled={!canSubmit || sending}
+                className={`mb-4 w-full rounded-full py-4 text-sm font-bold uppercase tracking-[0.08em] text-white transition-colors ${
+                  canSubmit && !sending ? "cursor-pointer bg-teal" : "cursor-not-allowed bg-line"
                 }`}
               >
-                {d.label}
+                {sending ? t("sending") : workshop.priceLabel ? t("book", { price: workshop.priceLabel }) : t("register")}
               </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            disabled={!selectedDate}
-            onClick={() => selectedDate && setBooked(true)}
-            className={`mb-4 w-full rounded-full py-4 text-sm font-bold uppercase tracking-[0.08em] text-white transition-colors ${
-              selectedDate ? "cursor-pointer bg-teal" : "cursor-not-allowed bg-line"
-            }`}
-          >
-            {t("book", { price: workshop.priceLabel })}
-          </button>
+            </form>
+          )}
 
           <p className="text-center text-[13px] text-ink-muted">
             {t.rich("private", {

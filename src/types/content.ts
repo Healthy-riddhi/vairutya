@@ -120,6 +120,10 @@ export type WorkshopFull = WorkshopDetail & {
   ctaLabel: string;
   /** Small label on the workshops list cards. */
   listTag: string;
+  /** Optional heading for the list section. Empty: the page says "Menu". */
+  menuTitle?: string;
+  /** Show 1, 2, 3 beside the list lines instead of dots. */
+  menuNumbered?: boolean;
 };
 
 export type ConsultationContent = {

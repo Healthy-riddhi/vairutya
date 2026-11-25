@@ -189,6 +189,8 @@ type StrapiWorkshop = {
   durationLabel?: string;
   priceLabel?: string;
   about?: string;
+  menuTitle?: string;
+  menuNumbered?: boolean;
   menu?: Line[];
   notes?: Line[];
   dates?: { label: string; value: string }[];
@@ -218,6 +220,8 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       durationLabel: w.durationLabel ?? "",
       priceLabel: w.priceLabel ?? "",
       about: paragraphs(w.about),
+      menuTitle: w.menuTitle || undefined,
+      menuNumbered: w.menuNumbered === true,
       menu: w.menu?.length ? lines(w.menu) : undefined,
       notes: w.notes?.length ? lines(w.notes) : undefined,
       dates,
