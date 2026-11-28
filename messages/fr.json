@@ -544,7 +544,15 @@
     "phoneLabel": "Numéro de mobile",
     "noteLabel": "Quelque chose à nous signaler ? (facultatif)",
     "noDates": "Les dates de cet atelier seront annoncées prochainement. Contactez-nous si vous souhaitez être prévenu(e) en premier.",
-    "errGeneric": "Une erreur est survenue. Veuillez réessayer."
+    "errGeneric": "Une erreur est survenue. Veuillez réessayer.",
+    "continuePay": "Continuer vers le paiement — {amount}",
+    "opening": "Ouverture du paiement…",
+    "payNote": "Vous paierez à l’écran suivant pour réserver votre place.",
+    "errLoad": "Impossible de charger la fenêtre de paiement. Vérifiez votre connexion et réessayez.",
+    "errConfirm": "Votre paiement a bien été effectué, mais nous n’avons pas encore pu le confirmer à l’écran. Nous vous écrirons sous peu. Sans nouvelles de notre part, contactez-nous avec la référence {ref}.",
+    "errFailed": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
+    "frSoon": "Les paiements en euros ne sont pas encore ouverts, nous ne pouvons donc pas enregistrer cette inscription. Revenez bientôt.",
+    "payOff": "Les paiements ne sont pas encore activés. Revenez bientôt."
   },
   "ConsultationStatus": {
     "confirmedTitle": "Votre consultation est confirmée",
@@ -612,5 +620,30 @@
     "closedTitle": "Cette réservation est clôturée",
     "closedText": "Elle n’attend plus de paiement. Vous pouvez choisir un nouvel horaire.",
     "rebook": "Choisir un nouvel horaire"
+  },
+  "WorkshopPay": {
+    "title": "Finalisez votre paiement",
+    "intro": "Payez le montant exact ci-dessous par UPI, puis saisissez votre référence UPI afin que nous confirmions votre place.",
+    "registration": "Inscription {ref}",
+    "note": "Indiquez {ref} dans la note du paiement pour que nous puissions le retrouver.",
+    "verifyingTitle": "Nous vérifions votre paiement",
+    "verifyingText": "Nous avons bien reçu votre référence {utr}. Nous vous écrirons dès que votre paiement sera confirmé.",
+    "viewStatus": "Voir mon inscription",
+    "closedTitle": "Cette inscription est clôturée",
+    "closedText": "Elle n’attend plus de paiement. Vous pouvez vous inscrire à nouveau depuis la page de l’atelier.",
+    "back": "Retour à l’atelier"
+  },
+  "WorkshopStatus": {
+    "paidTitle": "Paiement reçu",
+    "paidText": "Merci. Votre place est enregistrée. Nous vous écrirons si nous avons besoin de quoi que ce soit avant la séance.",
+    "freeTitle": "Inscription reçue",
+    "freeText": "Merci. Nous avons bien reçu votre inscription et confirmerons votre place très prochainement.",
+    "verifyingTitle": "Nous vérifions votre paiement",
+    "verifyingText": "Nous avons bien reçu votre référence de paiement. Nous vous écrirons dès qu’elle sera confirmée.",
+    "unpaidTitle": "Votre paiement n’a pas été finalisé",
+    "unpaidText": "Votre place n’est pas garantie tant que le paiement n’est pas effectué. Vous pouvez retourner à l’atelier et réessayer.",
+    "tryAgain": "Retour à l’atelier",
+    "reference": "Votre référence : {ref}",
+    "home": "Retour à Vairutya"
   }
 }

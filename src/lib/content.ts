@@ -2,6 +2,7 @@
  * Recipes, blog articles and workshops — loaded from Strapi.
  * Pages re-check Strapi at most once a minute (see strapiGet).
  */
+import { formatMinor } from "@/lib/money";
 import type {
   Article,
   BlogPost,
@@ -188,6 +189,8 @@ type StrapiWorkshop = {
   ctaLabel?: string;
   durationLabel?: string;
   priceLabel?: string;
+  priceInr?: number | string | null;
+  priceEur?: number | string | null;
   about?: string;
   menuTitle?: string;
   menuNumbered?: boolean;
@@ -207,8 +210,11 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
     "populate[dates]=true",
   ].join("&");
   const data = await fetchMerged<StrapiWorkshop>("workshops", query, locale);
+  const currency = locale === "fr" ? "EUR" : "INR";
   return data.map((w) => {
     const dates = (w.dates ?? []).map(({ label, value }) => ({ label, value }));
+    const price = Number(currency === "EUR" ? w.priceEur : w.priceInr);
+    const priceMinor = price > 0 ? Math.round(price * 100) : 0;
     return {
       id: w.documentId,
       slug: w.slug,
@@ -218,7 +224,10 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       description: w.description ?? "",
       heroImage: mediaUrl(w.heroImage) ?? PLACEHOLDER,
       durationLabel: w.durationLabel ?? "",
-      priceLabel: w.priceLabel ?? "",
+      // The typed label wins; otherwise the price is shown from the numbers
+      priceLabel: w.priceLabel || (priceMinor ? formatMinor(priceMinor, currency) : ""),
+      priceMinor,
+      currency,
       about: paragraphs(w.about),
       menuTitle: w.menuTitle || undefined,
       menuNumbered: w.menuNumbered === true,

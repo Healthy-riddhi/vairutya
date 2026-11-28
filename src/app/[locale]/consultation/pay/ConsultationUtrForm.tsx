@@ -9,10 +9,13 @@ export function ConsultationUtrForm({
   reference,
   token,
   initial = "",
+  endpoint = "/api/consultation/submit",
 }: {
   reference: string;
   token: string;
   initial?: string;
+  /** Where the reference is sent. Consultations by default; workshop registrations use their own. */
+  endpoint?: string;
 }) {
   const t = useTranslations("Pay");
   const router = useRouter();
@@ -26,7 +29,7 @@ export function ConsultationUtrForm({
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/consultation/submit", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ reference, token, utr }),

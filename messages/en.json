@@ -544,7 +544,15 @@
     "phoneLabel": "Mobile number",
     "noteLabel": "Anything we should know? (optional)",
     "noDates": "Dates for this workshop will be announced soon. Contact us if you would like to be told first.",
-    "errGeneric": "Something went wrong. Please try again."
+    "errGeneric": "Something went wrong. Please try again.",
+    "continuePay": "Continue to payment — {amount}",
+    "opening": "Opening payment…",
+    "payNote": "You’ll pay on the next screen to secure your seat.",
+    "errLoad": "Couldn’t load the payment window. Check your connection and try again.",
+    "errConfirm": "Your payment went through, but we couldn’t confirm it on screen yet. We’ll email you shortly. If you don’t hear from us, contact us with reference {ref}.",
+    "errFailed": "The payment didn’t go through. You can try again.",
+    "frSoon": "Euro payments aren’t open yet, so we can’t take this registration. Please check back soon.",
+    "payOff": "Payments aren’t switched on yet. Please check back soon."
   },
   "ConsultationStatus": {
     "confirmedTitle": "Your consultation is confirmed",
@@ -612,5 +620,30 @@
     "closedTitle": "This booking is closed",
     "closedText": "It is no longer waiting for payment. You can choose a new time.",
     "rebook": "Choose a new time"
+  },
+  "WorkshopPay": {
+    "title": "Complete your payment",
+    "intro": "Pay the exact amount below by UPI, then enter your UPI reference so we can confirm your seat.",
+    "registration": "Registration {ref}",
+    "note": "Add {ref} in the payment note so we can match it.",
+    "verifyingTitle": "We’re verifying your payment",
+    "verifyingText": "We’ve received your reference {utr}. We’ll email you as soon as your payment is confirmed.",
+    "viewStatus": "View my registration",
+    "closedTitle": "This registration is closed",
+    "closedText": "It is no longer waiting for payment. You can register again from the workshop page.",
+    "back": "Back to the workshop"
+  },
+  "WorkshopStatus": {
+    "paidTitle": "Payment received",
+    "paidText": "Thank you. Your seat is registered. We’ll email you if we need anything before the session.",
+    "freeTitle": "Registration received",
+    "freeText": "Thank you. We’ve received your registration and will confirm your seat shortly.",
+    "verifyingTitle": "We’re verifying your payment",
+    "verifyingText": "We’ve received your payment reference. We’ll email you as soon as it is confirmed.",
+    "unpaidTitle": "Your payment wasn’t completed",
+    "unpaidText": "Your seat isn’t secured until payment is made. You can go back to the workshop and try again.",
+    "tryAgain": "Back to the workshop",
+    "reference": "Your reference: {ref}",
+    "home": "Back to Vairutya"
   }
 }

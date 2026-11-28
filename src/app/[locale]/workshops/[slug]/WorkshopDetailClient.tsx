@@ -6,6 +6,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Clock, Tag, UtensilsCrossed, ListChecks, Circle, CheckCircle2 } from "lucide-react";
 import type { WorkshopFull } from "@/types/content";
+import { formatMinor } from "@/lib/money";
+import { loadRazorpay, type PaymentResponse } from "@/lib/razorpay-client";
 
 /** Turns **bold** in a line of text into bold type. Nothing else is interpreted. */
 function renderBold(text: string) {
@@ -49,12 +51,61 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         if (data?.code === "date_unavailable") router.refresh(); // reload the dates on offer
+        if (data?.code === "payments_fr_off") throw new Error(t("frSoon"));
+        if (data?.code === "payments_off") throw new Error(t("payOff"));
         throw new Error(data?.error ?? t("errGeneric"));
       }
-      setDone({ reference: data.reference, email });
+      const q = `ref=${encodeURIComponent(data.reference)}&t=${encodeURIComponent(data.token)}`;
+
+      // A free workshop: done, right here
+      if (data.mode === "free") {
+        setSending(false);
+        setDone({ reference: data.reference, email });
+        return;
+      }
+      // UPI: the payment page opens straight away, like a consultation or an order
+      if (data.mode === "upi") {
+        router.push(`/workshop-registration/pay?${q}`);
+        return;
+      }
+      // Already paid, or already told us they paid: show where it stands
+      if (data.mode !== "razorpay") {
+        router.push(`/workshop-registration/confirmed?${q}`);
+        return;
+      }
+
+      // Razorpay: its payment window opens straight away
+      const Razorpay = await loadRazorpay(t("errLoad"));
+      const rzp = new Razorpay({
+        key: data.keyId,
+        amount: data.amountMinor,
+        currency: data.currency,
+        order_id: data.razorpayOrderId,
+        name: "Vairutya",
+        description: data.description ?? workshop.title,
+        prefill: data.prefill,
+        theme: { color: "#003b43" },
+        modal: { ondismiss: () => setSending(false) },
+        handler: async (r: PaymentResponse) => {
+          try {
+            const v = await fetch("/api/workshop-register/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(r),
+            });
+            if (!v.ok) throw new Error("verify failed");
+            router.push(`/workshop-registration/confirmed?${q}`);
+          } catch {
+            setError(t("errConfirm", { ref: data.reference }));
+            setSending(false);
+          }
+        },
+      });
+      rzp.on("payment.failed", (r) => setError(r.error?.description ?? t("errFailed")));
+      rzp.open();
+      return; // the window is open; keep the button busy until it closes
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errGeneric"));
-    } finally {
       setSending(false);
     }
   }
@@ -221,8 +272,13 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
                   canSubmit && !sending ? "cursor-pointer bg-teal" : "cursor-not-allowed bg-line"
                 }`}
               >
-                {sending ? t("sending") : workshop.priceLabel ? t("book", { price: workshop.priceLabel }) : t("register")}
+                {sending
+                  ? workshop.priceMinor ? t("opening") : t("sending")
+                  : workshop.priceMinor && workshop.currency
+                    ? t("continuePay", { amount: formatMinor(workshop.priceMinor, workshop.currency) })
+                    : workshop.priceLabel ? t("book", { price: workshop.priceLabel }) : t("register")}
               </button>
+              {workshop.priceMinor ? <p className="mb-4 text-center text-xs text-ink-muted">{t("payNote")}</p> : null}
             </form>
           )}
 

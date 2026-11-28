@@ -4,6 +4,8 @@ import { AmountMismatch, markFailed, markPaid } from "@/lib/orders";
 import { sendPaidEmails } from "@/lib/order-emails";
 import { ConsultationAmountMismatch, markConsultationFailed, markConsultationPaid } from "@/lib/consultation-api";
 import { sendConsultationPaidEmails } from "@/lib/consultation-emails";
+import { WorkshopAmountMismatch, markWorkshopFailed, markWorkshopPaid } from "@/lib/workshop-api";
+import { sendWorkshopPaidEmails } from "@/lib/workshop-emails";
 
 type RazorpayEvent = {
   event?: string;
@@ -50,13 +52,19 @@ export async function POST(req: Request) {
         // not a product order: it may be a consultation booking
         const c = await markConsultationPaid(orderId, payment?.id ?? "", payment?.amount, payment?.currency);
         if (c?.justPaid) await sendConsultationPaidEmails(c.request);
+        if (!c) {
+          // not a consultation either: it may be a workshop registration
+          const w = await markWorkshopPaid(orderId, payment?.id ?? "", payment?.amount, payment?.currency);
+          if (w?.justPaid) await sendWorkshopPaidEmails(w.registration);
+        }
       }
     } else if (event.event === "payment.failed" && orderId) {
       await markFailed(orderId);
       await markConsultationFailed(orderId);
+      await markWorkshopFailed(orderId);
     }
   } catch (err) {
-    if (err instanceof AmountMismatch || err instanceof ConsultationAmountMismatch) {
+    if (err instanceof AmountMismatch || err instanceof ConsultationAmountMismatch || err instanceof WorkshopAmountMismatch) {
       // Recorded on the order in Strapi for you to look at. Retrying would never fix it.
       console.error("[webhook] AMOUNT MISMATCH for", orderId, "(see the order's notes in Strapi)");
       return NextResponse.json({ ok: true });

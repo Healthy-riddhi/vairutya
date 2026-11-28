@@ -105,6 +105,9 @@ export type WorkshopDetail = {
   heroImage: string;
   durationLabel: string;
   priceLabel: string;
+  /** The price in paise / cents for this visitor's site (rupees on the English site, euros on the French one). 0 = free. */
+  priceMinor?: number;
+  currency?: "INR" | "EUR";
   about: string[];
   menu?: string[];
   notes?: string[];
