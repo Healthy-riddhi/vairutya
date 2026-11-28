@@ -4,17 +4,18 @@ import { useState, FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
-  LayoutGrid, ShoppingBag, HelpCircle, Settings as SettingsIcon, CalendarDays, Star,
+  LayoutGrid, ShoppingBag, HelpCircle, Settings as SettingsIcon, CalendarDays, Star, Sparkles,
   Pencil, Bell, Lock, CircleHelp, Download, X,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/session";
 
-type Tab = "overview" | "orders" | "quizzes" | "settings";
+type Tab = "overview" | "orders" | "workshops" | "quizzes" | "settings";
 type SettingKey = "profile" | "password" | "email" | "privacy" | "help";
 
 const TABS: { key: Tab; icon: typeof LayoutGrid }[] = [
   { key: "overview", icon: LayoutGrid },
   { key: "orders", icon: ShoppingBag },
+  { key: "workshops", icon: Sparkles },
   { key: "quizzes", icon: HelpCircle },
   { key: "settings", icon: SettingsIcon },
 ];
@@ -248,7 +249,7 @@ export function AccountClient({ user }: { user: SessionUser }) {
             <button
               key={tab.key}
               type="button"
-              onClick={() => (tab.key === "orders" ? router.push("/account/orders") : setActiveTab(tab.key))}
+              onClick={() => (tab.key === "orders" || tab.key === "workshops" ? router.push(`/account/${tab.key}`) : setActiveTab(tab.key))}
               className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-5 py-2.5 text-[13px] font-semibold transition-colors ${
                 active ? "border-teal text-teal" : "border-transparent text-ink-muted"
               }`}

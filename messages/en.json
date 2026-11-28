@@ -179,6 +179,7 @@
     "tabs": {
       "overview": "Overview",
       "orders": "Orders",
+      "workshops": "Workshops",
       "quizzes": "Quiz Results",
       "settings": "Settings"
     },
@@ -651,5 +652,25 @@
     "tryAgain": "Back to the workshop",
     "reference": "Your reference: {ref}",
     "home": "Back to Vairutya"
+  },
+  "MyWorkshops": {
+    "title": "My workshops",
+    "back": "← My account",
+    "empty": "You haven’t registered for a workshop yet.",
+    "browse": "Browse workshops",
+    "reference": "Reference {ref}",
+    "seatOne": "1 seat",
+    "seatMany": "{count} seats",
+    "completePayment": "Complete payment",
+    "status": {
+      "registered": "Registered",
+      "paid": "Paid",
+      "confirmed": "Seat confirmed",
+      "payment_submitted": "Verifying payment",
+      "pending_payment": "Payment pending",
+      "payment_failed": "Payment failed",
+      "waitlist": "Waitlist",
+      "cancelled": "Cancelled"
+    }
   }
 }

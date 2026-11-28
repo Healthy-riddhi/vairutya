@@ -90,6 +90,16 @@ export async function getWorkshopRegistration(reference: string, token: string):
   return r.json?.registration ?? null;
 }
 
+/** A signed-in customer's own workshop registrations, newest first (empty if Strapi can't be reached). */
+export async function listWorkshopRegistrations(email: string): Promise<WorkshopRegistrationView[]> {
+  try {
+    const r = await call(`/workshop-register-list?email=${enc(email.toLowerCase())}`);
+    return r.ok ? (r.json?.registrations ?? []) : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Razorpay: remember which Razorpay order belongs to this registration. */
 export async function attachWorkshopPayment(reference: string, token: string, razorpayOrderId: string) {
   const r = await call(`/workshop-register/${enc(reference)}/payment`, { method: "POST", body: { token, razorpayOrderId } });

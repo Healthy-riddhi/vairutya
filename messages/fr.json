@@ -179,6 +179,7 @@
     "tabs": {
       "overview": "Aperçu",
       "orders": "Commandes",
+      "workshops": "Ateliers",
       "quizzes": "Résultats des quiz",
       "settings": "Paramètres"
     },
@@ -651,5 +652,25 @@
     "tryAgain": "Retour à l’atelier",
     "reference": "Votre référence : {ref}",
     "home": "Retour à Vairutya"
+  },
+  "MyWorkshops": {
+    "title": "Mes ateliers",
+    "back": "← Mon compte",
+    "empty": "Vous ne vous êtes pas encore inscrit(e) à un atelier.",
+    "browse": "Découvrir les ateliers",
+    "reference": "Référence {ref}",
+    "seatOne": "1 place",
+    "seatMany": "{count} places",
+    "completePayment": "Finaliser le paiement",
+    "status": {
+      "registered": "Inscrit(e)",
+      "paid": "Payé",
+      "confirmed": "Place confirmée",
+      "payment_submitted": "Paiement en cours de vérification",
+      "pending_payment": "Paiement en attente",
+      "payment_failed": "Paiement échoué",
+      "waitlist": "Liste d’attente",
+      "cancelled": "Annulé"
+    }
   }
 }
