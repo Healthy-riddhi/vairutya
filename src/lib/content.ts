@@ -197,7 +197,7 @@ type StrapiWorkshop = {
   menu?: Line[];
   notes?: Line[];
   dates?: { label: string; value: string }[];
-  slots?: { label: string; value: string }[];
+  slots?: { label: string; labelFr?: string | null; value: string }[];
   passes?: { label: string; labelFr?: string | null; value: string; seats?: number | null; priceInr?: number | string | null; priceEur?: number | string | null }[];
 };
 
@@ -218,7 +218,7 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
   return data.map((w) => {
     const dates = (w.dates ?? []).map(({ label, value }) => ({ label, value }));
     const toMinor = (v: unknown) => (Number(v) > 0 ? Math.round(Number(v) * 100) : 0);
-    const slots = (w.slots ?? []).map(({ label, value }) => ({ label, value }));
+    const slots = (w.slots ?? []).map(({ label, labelFr, value }) => ({ label: locale === "fr" && labelFr ? labelFr : label, value }));
     // Passes only when the workshop has them; then they set the price. Ones with no price in this currency are left out.
     const passes = w.passes?.length
       ? w.passes
