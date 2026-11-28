@@ -11,6 +11,9 @@ export type Product = {
   gallery?: string[];
   badge?: "New Arrival" | "Best Seller";
   tags?: string[];
+  /** Optional Google title / description set in Strapi. Empty: the name and description are used. */
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type Workshop = {

@@ -9,6 +9,8 @@ type StrapiProduct = {
   slug: string;
   brand?: string;
   description?: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   price?: number | string | null;
   priceInr?: number | string | null;
   priceEur?: number | string | null;
@@ -45,6 +47,8 @@ function mapProduct(p: StrapiProduct, locale: string): ProductWithDetail {
     brand: p.brand ?? "VAIRUTYA",
     name: p.name,
     description: p.description ?? "",
+    seoTitle: p.seoTitle || undefined,
+    seoDescription: p.seoDescription || undefined,
     price: Number(fr ? p.priceEur : p.priceInr),
     currency: fr ? "EUR" : "INR",
     image: mediaUrl(p.image) ?? gallery[0] ?? PLACEHOLDER,
@@ -108,6 +112,8 @@ export async function getAllProducts(locale = "en"): Promise<ProductWithDetail[]
         name: t.name || b.name,
         brand: t.brand || b.brand,
         description: t.description || b.description,
+        seoTitle: t.seoTitle || b.seoTitle,
+        seoDescription: t.seoDescription || b.seoDescription,
         tags: t.tags?.length ? t.tags : b.tags,
         benefits: t.benefits?.length ? t.benefits : b.benefits,
         ingredients: t.ingredients || b.ingredients,
