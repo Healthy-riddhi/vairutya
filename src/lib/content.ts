@@ -197,6 +197,8 @@ type StrapiWorkshop = {
   menu?: Line[];
   notes?: Line[];
   dates?: { label: string; value: string }[];
+  slots?: { label: string; value: string }[];
+  passes?: { label: string; labelFr?: string | null; value: string; seats?: number | null; priceInr?: number | string | null; priceEur?: number | string | null }[];
 };
 
 export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
@@ -208,13 +210,29 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
     "populate[menu]=true",
     "populate[notes]=true",
     "populate[dates]=true",
+    "populate[slots]=true",
+    "populate[passes]=true",
   ].join("&");
   const data = await fetchMerged<StrapiWorkshop>("workshops", query, locale);
   const currency = locale === "fr" ? "EUR" : "INR";
   return data.map((w) => {
     const dates = (w.dates ?? []).map(({ label, value }) => ({ label, value }));
-    const price = Number(currency === "EUR" ? w.priceEur : w.priceInr);
-    const priceMinor = price > 0 ? Math.round(price * 100) : 0;
+    const toMinor = (v: unknown) => (Number(v) > 0 ? Math.round(Number(v) * 100) : 0);
+    const slots = (w.slots ?? []).map(({ label, value }) => ({ label, value }));
+    // Passes only when the workshop has them; then they set the price. Ones with no price in this currency are left out.
+    const passes = w.passes?.length
+      ? w.passes
+          .map((p) => ({
+            value: p.value,
+            label: locale === "fr" && p.labelFr ? p.labelFr : p.label,
+            seats: Number(p.seats) > 0 ? Number(p.seats) : 1,
+            priceMinor: toMinor(currency === "EUR" ? p.priceEur : p.priceInr),
+          }))
+          .filter((p) => p.priceMinor > 0)
+      : undefined;
+    const lowestPass = passes?.length ? Math.min(...passes.map((p) => p.priceMinor)) : 0;
+    const priceMinor = passes ? lowestPass : toMinor(currency === "EUR" ? w.priceEur : w.priceInr);
+    const from = locale === "fr" ? "À partir de" : "From";
     return {
       id: w.documentId,
       slug: w.slug,
@@ -225,7 +243,7 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       heroImage: mediaUrl(w.heroImage) ?? PLACEHOLDER,
       durationLabel: w.durationLabel ?? "",
       // The typed label wins; otherwise the price is shown from the numbers
-      priceLabel: w.priceLabel || (priceMinor ? formatMinor(priceMinor, currency) : ""),
+      priceLabel: w.priceLabel || (priceMinor ? `${passes && passes.length > 1 ? `${from} ` : ""}${formatMinor(priceMinor, currency)}` : ""),
       priceMinor,
       currency,
       about: paragraphs(w.about),
@@ -234,6 +252,8 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       menu: w.menu?.length ? lines(w.menu) : undefined,
       notes: w.notes?.length ? lines(w.notes) : undefined,
       dates,
+      slots: slots.length ? slots : undefined,
+      passes,
       schedule: w.schedule ?? dates[0]?.label ?? "",
       ctaLabel: w.ctaLabel ?? "Register Now",
     };

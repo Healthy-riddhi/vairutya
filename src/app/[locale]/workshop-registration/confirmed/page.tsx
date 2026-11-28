@@ -27,6 +27,7 @@ export default async function WorkshopRegistrationStatusPage({
   const ref = typeof sp.ref === "string" ? sp.ref : "";
   const token = typeof sp.t === "string" ? sp.t : "";
   const t = await getTranslations("WorkshopStatus");
+  const w = await getTranslations("Workshops");
   const locale = await getLocale();
   const r = ref && token ? await getWorkshopRegistration(ref, token) : null;
   if (!r) notFound();
@@ -34,7 +35,8 @@ export default async function WorkshopRegistrationStatusPage({
   const details = (
     <>
       <p className="mb-1 text-base font-semibold text-ink">{r.workshopTitle}</p>
-      <p className="mb-5 font-display text-[15px] font-bold text-teal">{r.dateLabel}</p>
+      <p className={`${r.passLabel ? "mb-1" : "mb-5"} font-display text-[15px] font-bold text-teal`}>{r.dateLabel}</p>
+      {r.passLabel && <p className="mb-5 text-sm text-ink-muted">{r.passLabel} · {r.seats > 1 ? w("seatMany", { count: r.seats }) : w("seatOne")}</p>}
     </>
   );
   const refLine = <p className="mb-8 text-xs text-ink-muted">{t("reference", { ref: r.reference })}</p>;

@@ -552,7 +552,13 @@
     "errConfirm": "Votre paiement a bien été effectué, mais nous n’avons pas encore pu le confirmer à l’écran. Nous vous écrirons sous peu. Sans nouvelles de notre part, contactez-nous avec la référence {ref}.",
     "errFailed": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
     "frSoon": "Les paiements en euros ne sont pas encore ouverts, nous ne pouvons donc pas enregistrer cette inscription. Revenez bientôt.",
-    "payOff": "Les paiements ne sont pas encore activés. Revenez bientôt."
+    "payOff": "Les paiements ne sont pas encore activés. Revenez bientôt.",
+    "slotTitle": "Choisissez un horaire",
+    "passTitle": "Choisissez votre formule",
+    "seatOne": "1 place",
+    "seatMany": "{count} places",
+    "noPasses": "Les réservations pour cet atelier ne sont pas encore ouvertes sur ce site. Revenez bientôt.",
+    "errChoice": "Cet horaire ou cette formule n’est plus disponible. Veuillez choisir à nouveau."
   },
   "ConsultationStatus": {
     "confirmedTitle": "Votre consultation est confirmée",

@@ -23,6 +23,7 @@ export default async function WorkshopPayPage({
   const token = typeof sp.t === "string" ? sp.t : "";
   const t = await getTranslations("WorkshopPay");
   const pay = await getTranslations("Pay");
+  const w = await getTranslations("Workshops");
   const locale = await getLocale();
   const r = ref && token ? await getWorkshopRegistration(ref, token) : null;
   if (!r || r.paymentMethod !== "upi_manual" || !r.amountMinor || !r.currency) notFound();
@@ -43,6 +44,7 @@ export default async function WorkshopPayPage({
   }
 
   const amount = formatMinor(r.amountMinor, r.currency);
+  const passLine = r.passLabel ? `${r.passLabel} · ${r.seats > 1 ? w("seatMany", { count: r.seats }) : w("seatOne")}` : "";
 
   if (r.paymentStatus === "payment_submitted") {
     return shell(
@@ -54,6 +56,7 @@ export default async function WorkshopPayPage({
         <p className="mb-2 text-sm text-ink-muted">{t("registration", { ref: r.reference })} · {amount}</p>
         <p className="mb-1 text-sm font-semibold text-ink">{r.workshopTitle}</p>
         <p className="mb-2 text-sm text-ink-muted">{r.dateLabel}</p>
+        {passLine && <p className="mb-2 text-sm text-ink-muted">{passLine}</p>}
         <p className="mb-8 max-w-[440px] text-base leading-relaxed text-ink-muted">{t("verifyingText", { utr: r.utr ?? "" })}</p>
         <div className="mb-8 w-full rounded-2xl border border-line/20 bg-white p-6 text-left">
           <p className="mb-3 text-sm font-semibold text-ink">{pay("wrongRef")}</p>
@@ -80,7 +83,8 @@ export default async function WorkshopPayPage({
       <div className="mb-6 rounded-2xl border border-line/20 bg-white p-6 text-center">
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">{t("registration", { ref: r.reference })}</p>
         <p className="mb-1 text-sm font-semibold text-ink">{r.workshopTitle}</p>
-        <p className="mb-4 text-sm text-ink-muted">{r.dateLabel}</p>
+        <p className={`${passLine ? "mb-1" : "mb-4"} text-sm text-ink-muted`}>{r.dateLabel}</p>
+        {passLine && <p className="mb-4 text-sm text-ink-muted">{passLine}</p>}
         <p className="mb-1 text-sm text-ink-muted">{pay("amount")}</p>
         <p className="mb-5 font-display text-4xl font-extrabold text-teal">{amount}</p>
 

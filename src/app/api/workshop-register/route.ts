@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { bad, clean, clientIp, isEmail, rateLimited, readJson, tooMany } from "@/lib/api-utils";
-import { WorkshopDateUnavailable, WorkshopNotFound, attachWorkshopPayment, registerForWorkshop } from "@/lib/workshop-api";
+import { WorkshopChoiceUnavailable, WorkshopDateUnavailable, WorkshopNotFound, attachWorkshopPayment, registerForWorkshop } from "@/lib/workshop-api";
 import { sendWorkshopRegistrationEmails } from "@/lib/workshop-emails";
 import { PaymentsNotConfigured, createRazorpayOrder, paymentsEnabled } from "@/lib/razorpay";
 import { getBusinessDetails } from "@/lib/business";
@@ -19,6 +19,8 @@ export async function POST(req: Request) {
   const body = await readJson(req);
   const slug = clean(body?.slug, 120);
   const dateValue = clean(body?.dateValue, 60);
+  const slotValue = clean(body?.slotValue, 60);
+  const passValue = clean(body?.passValue, 60);
   const name = clean(body?.name, 80);
   const phone = clean(body?.phone, 40);
   const note = clean(body?.note, 1000);
@@ -35,13 +37,16 @@ export async function POST(req: Request) {
   let saved;
   try {
     saved = await registerForWorkshop({
-      slug, dateValue, name, email: body.email, phone, note, language,
+      slug, dateValue, slotValue, passValue, name, email: body.email, phone, note, language,
       currency,
       paymentMethod: manual ? "upi_manual" : "razorpay",
     });
   } catch (err) {
     if (err instanceof WorkshopDateUnavailable) {
       return NextResponse.json({ error: "That date is no longer available. Please choose another.", code: "date_unavailable" }, { status: 409 });
+    }
+    if (err instanceof WorkshopChoiceUnavailable) {
+      return NextResponse.json({ error: "That time or pass is no longer available. Please choose again.", code: "choice_unavailable" }, { status: 409 });
     }
     if (err instanceof WorkshopNotFound) return bad("We couldn't find that workshop.", 404);
     console.error("[workshop] could not save the registration:", err);

@@ -552,7 +552,13 @@
     "errConfirm": "Your payment went through, but we couldn’t confirm it on screen yet. We’ll email you shortly. If you don’t hear from us, contact us with reference {ref}.",
     "errFailed": "The payment didn’t go through. You can try again.",
     "frSoon": "Euro payments aren’t open yet, so we can’t take this registration. Please check back soon.",
-    "payOff": "Payments aren’t switched on yet. Please check back soon."
+    "payOff": "Payments aren’t switched on yet. Please check back soon.",
+    "slotTitle": "Choose a time",
+    "passTitle": "Choose your pass",
+    "seatOne": "1 seat",
+    "seatMany": "{count} seats",
+    "noPasses": "Booking for this workshop isn’t open on this site yet. Please check back soon.",
+    "errChoice": "That time or pass is no longer available. Please choose again."
   },
   "ConsultationStatus": {
     "confirmedTitle": "Your consultation is confirmed",

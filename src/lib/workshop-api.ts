@@ -2,6 +2,7 @@ import { STRAPI_URL } from "@/lib/strapi";
 
 export class WorkshopDateUnavailable extends Error {}
 export class WorkshopNotFound extends Error {}
+export class WorkshopChoiceUnavailable extends Error {}
 export class WorkshopAmountMismatch extends Error {}
 
 export type PaymentStatus = "pending_payment" | "payment_submitted" | "paid" | "payment_failed";
@@ -13,6 +14,10 @@ export type WorkshopRegistrationView = {
   workshopTitle: string;
   workshopSlug: string;
   dateLabel: string;
+  /** The time slot and pass they chose; null when the workshop has none. */
+  slotLabel: string | null;
+  passLabel: string | null;
+  seats: number;
   name: string;
   email: string;
   phone: string;
@@ -58,6 +63,8 @@ const enc = encodeURIComponent;
 export async function registerForWorkshop(data: {
   slug: string;
   dateValue: string;
+  slotValue?: string;
+  passValue?: string;
   name: string;
   email: string;
   phone: string;
@@ -67,7 +74,10 @@ export async function registerForWorkshop(data: {
   paymentMethod: "upi_manual" | "razorpay";
 }): Promise<WorkshopRegistration> {
   const r = await call("/workshop-register", { method: "POST", body: data });
-  if (r.status === 409) throw new WorkshopDateUnavailable();
+  if (r.status === 409) {
+    if (r.json?.error === "slot_unavailable" || r.json?.error === "pass_unavailable") throw new WorkshopChoiceUnavailable();
+    throw new WorkshopDateUnavailable();
+  }
   if (r.status === 404) throw new WorkshopNotFound();
   if (!r.ok || !r.json?.reference) throw new Error(`Could not save the registration (${r.status})`);
   return r.json as WorkshopRegistration;

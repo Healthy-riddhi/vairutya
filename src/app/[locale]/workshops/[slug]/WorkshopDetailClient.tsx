@@ -27,6 +27,8 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
   const locale = useLocale();
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState("");
+  const [pickedSlot, setPickedSlot] = useState("");
+  const [pickedPass, setPickedPass] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,7 +37,17 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ reference: string; email: string } | null>(null);
 
-  const canSubmit = Boolean(selectedDate && name.trim() && email.trim() && phone.trim());
+  const slots = workshop.slots ?? [];
+  const passes = workshop.passes; // undefined: no passes; empty: none priced in this currency
+  // With only one time or one pass on offer there is nothing to choose, so it is picked for them
+  const selectedSlot = slots.length === 1 ? slots[0].value : pickedSlot;
+  const selectedPass = passes?.length === 1 ? passes[0].value : pickedPass;
+  const pass = passes?.find((p) => p.value === selectedPass);
+  const amountMinor = passes ? (pass?.priceMinor ?? 0) : (workshop.priceMinor ?? 0);
+
+  const canSubmit = Boolean(
+    selectedDate && (!slots.length || selectedSlot) && (!passes || selectedPass) && name.trim() && email.trim() && phone.trim()
+  );
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -46,11 +58,15 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
       const res = await fetch("/api/workshop-register", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug: workshop.slug, dateValue: selectedDate, name, email, phone, note, locale }),
+        body: JSON.stringify({ slug: workshop.slug, dateValue: selectedDate, slotValue: selectedSlot, passValue: selectedPass, name, email, phone, note, locale }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         if (data?.code === "date_unavailable") router.refresh(); // reload the dates on offer
+        if (data?.code === "choice_unavailable") {
+          router.refresh(); // reload the times and passes on offer
+          throw new Error(t("errChoice"));
+        }
         if (data?.code === "payments_fr_off") throw new Error(t("frSoon"));
         if (data?.code === "payments_off") throw new Error(t("payOff"));
         throw new Error(data?.error ?? t("errGeneric"));
@@ -112,6 +128,7 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
 
   if (done) {
     const chosen = workshop.dates.find((d) => d.value === selectedDate);
+    const chosenSlot = slots.find((s) => s.value === selectedSlot);
     return (
       <div className="flex flex-col items-center justify-center px-6 py-24 text-center">
         <CheckCircle2 size={56} strokeWidth={1.75} className="mb-4 text-teal" />
@@ -121,7 +138,13 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
         <p className="mb-2 text-[15px] text-ink-muted">{workshop.title}</p>
         <p className="mb-5 font-display text-[15px] font-bold text-teal">
           {chosen?.label}
+          {chosenSlot ? ` · ${chosenSlot.label}` : ""}
         </p>
+        {pass && (
+          <p className="-mt-3 mb-5 text-sm text-ink-muted">
+            {pass.label} · {pass.seats > 1 ? t("seatMany", { count: pass.seats }) : t("seatOne")}
+          </p>
+        )}
         <p className="mb-1 max-w-[440px] text-[15px] leading-relaxed text-ink-muted">{t("bookedText", { email: done.email })}</p>
         <p className="text-xs text-ink-muted">{t("reference", { ref: done.reference })}</p>
         <Link href="/" className="btn-primary mt-8 !rounded-full">
@@ -219,6 +242,8 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
           </h2>
           {workshop.dates.length === 0 ? (
             <p className="mb-6 text-[15px] leading-relaxed text-ink-muted">{t("noDates")}</p>
+          ) : passes && passes.length === 0 ? (
+            <p className="mb-6 text-[15px] leading-relaxed text-ink-muted">{t("noPasses")}</p>
           ) : (
             <form onSubmit={submit}>
               <div role="radiogroup" aria-label={t("selectTitle")} className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -239,6 +264,54 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
                   </button>
                 ))}
               </div>
+
+              {slots.length > 1 && (
+                <>
+                  <h3 className="mb-3 text-[13px] font-semibold text-ink">{t("slotTitle")}</h3>
+                  <div role="radiogroup" aria-label={t("slotTitle")} className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {slots.map((s) => (
+                      <button
+                        key={s.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selectedSlot === s.value}
+                        onClick={() => setPickedSlot(s.value)}
+                        className={`rounded-[10px] border-2 px-4.5 py-3.5 text-left text-sm transition-all ${
+                          selectedSlot === s.value
+                            ? "border-teal bg-teal/10 font-bold text-teal"
+                            : "border-line text-ink hover:border-teal/40"
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {passes && passes.length > 1 && (
+                <>
+                  <h3 className="mb-3 text-[13px] font-semibold text-ink">{t("passTitle")}</h3>
+                  <div role="radiogroup" aria-label={t("passTitle")} className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {passes.map((p) => (
+                      <button
+                        key={p.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selectedPass === p.value}
+                        onClick={() => setPickedPass(p.value)}
+                        className={`rounded-[10px] border-2 px-4.5 py-3.5 text-left transition-all ${
+                          selectedPass === p.value ? "border-teal bg-teal/10 text-teal" : "border-line text-ink hover:border-teal/40"
+                        }`}
+                      >
+                        <span className={`block text-sm ${selectedPass === p.value ? "font-bold" : "font-semibold"}`}>{p.label}</span>
+                        <span className="block text-xs text-ink-muted">{p.seats > 1 ? t("seatMany", { count: p.seats }) : t("seatOne")}</span>
+                        <span className="mt-1 block font-display text-lg font-extrabold">{formatMinor(p.priceMinor, workshop.currency ?? "INR")}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
 
               <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
@@ -273,12 +346,12 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
                 }`}
               >
                 {sending
-                  ? workshop.priceMinor ? t("opening") : t("sending")
-                  : workshop.priceMinor && workshop.currency
-                    ? t("continuePay", { amount: formatMinor(workshop.priceMinor, workshop.currency) })
-                    : workshop.priceLabel ? t("book", { price: workshop.priceLabel }) : t("register")}
+                  ? amountMinor ? t("opening") : t("sending")
+                  : amountMinor && workshop.currency
+                    ? t("continuePay", { amount: formatMinor(amountMinor, workshop.currency) })
+                    : passes ? t("register") : workshop.priceLabel ? t("book", { price: workshop.priceLabel }) : t("register")}
               </button>
-              {workshop.priceMinor ? <p className="mb-4 text-center text-xs text-ink-muted">{t("payNote")}</p> : null}
+              {amountMinor ? <p className="mb-4 text-center text-xs text-ink-muted">{t("payNote")}</p> : null}
             </form>
           )}
 

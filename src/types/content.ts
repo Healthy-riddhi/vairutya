@@ -112,6 +112,13 @@ export type WorkshopDetail = {
   menu?: string[];
   notes?: string[];
   dates: { label: string; value: string }[];
+  /** Time slots offered on every date (e.g. 10:00 AM – 12:00 PM). Absent when the workshop has none. */
+  slots?: { label: string; value: string }[];
+  /**
+   * Ticket types (single seat, duo pass...) priced for this visitor's currency. Absent when the workshop has none;
+   * an empty list means it has passes but none is priced in this currency yet.
+   */
+  passes?: { value: string; label: string; seats: number; priceMinor: number }[];
 };
 
 export type WorkshopFull = WorkshopDetail & {

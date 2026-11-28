@@ -9,6 +9,8 @@ type Reg = {
   token?: string;
   workshopTitle: string;
   dateLabel: string;
+  passLabel?: string | null;
+  seats?: number | null;
   name: string;
   email: string;
   phone: string;
@@ -19,6 +21,12 @@ type Reg = {
 };
 
 const money = (r: Reg) => (r.amountMinor && r.currency ? formatMinor(r.amountMinor, r.currency) : "");
+/** "Duo pass (2 seats)", or empty when the workshop has no passes. */
+const passText = (r: Reg) => {
+  if (!r.passLabel) return "";
+  const n = r.seats && r.seats > 0 ? r.seats : 1;
+  return r.language === "fr" ? `${r.passLabel} (${n} ${n > 1 ? "places" : "place"})` : `${r.passLabel} (${n} ${n > 1 ? "seats" : "seat"})`;
+};
 const hiLine = (r: Reg) => {
   const first = r.name.trim().split(/\s+/)[0] || "";
   return r.language === "fr" ? (first ? `Bonjour ${first},` : "Bonjour,") : `Hi ${first || "there"},`;
@@ -29,7 +37,8 @@ const statusUrl = (r: Reg) =>
   `${siteUrl()}${r.language === "fr" ? "/fr" : ""}/workshop-registration/confirmed?ref=${encodeURIComponent(r.reference)}&t=${encodeURIComponent(r.token ?? "")}`;
 const details = (r: Reg): [string, string][] => [
   ["Workshop", r.workshopTitle],
-  ["Date", r.dateLabel],
+  ["Date & time", r.dateLabel],
+  ...(r.passLabel ? ([["Pass", passText(r)]] as [string, string][]) : []),
   ["Name", r.name],
   ["Email", r.email],
   ["Mobile", r.phone],
@@ -97,7 +106,7 @@ function verifying(r: Reg, utr: string): Mail {
   return {
     to: { email: r.email, name: r.name },
     subject: fr ? `Nous vérifions votre paiement (${r.reference})` : `We’re verifying your payment (${r.reference})`,
-    html: layout(fr ? "Merci, nous vérifions votre paiement" : "Thank you, we’re verifying your payment", p(esc(hiLine(r))) + p(line) + button(statusUrl(r), cta) + p(bye(r))),
+    html: layout(fr ? "Merci, nous vérifions votre paiement" : "Thank you, we’re verifying your payment", p(esc(hiLine(r))) + p(line) + (passText(r) ? p(esc(passText(r))) : "") + button(statusUrl(r), cta) + p(bye(r))),
     text: `${hiLine(r)}\n\n${r.reference} / ${utr}\n\n${cta}: ${statusUrl(r)}\n\n${byeText(r)}`,
   };
 }
@@ -117,9 +126,9 @@ function paidCustomer(r: Reg): Mail {
     subject: fr ? `Paiement reçu pour votre atelier (${r.reference})` : `Payment received for your workshop (${r.reference})`,
     html: layout(
       fr ? "Merci, nous avons bien reçu votre paiement" : "Thank you, we’ve received your payment",
-      p(esc(hiLine(r))) + p(esc(line)) + p(`<strong style="color:#003b43;">${esc(r.dateLabel)}</strong>`) + p(esc(next)) + button(statusUrl(r), cta) + p(bye(r))
+      p(esc(hiLine(r))) + p(esc(line)) + p(`<strong style="color:#003b43;">${esc(r.dateLabel)}</strong>`) + (passText(r) ? p(esc(passText(r))) : "") + p(esc(next)) + button(statusUrl(r), cta) + p(bye(r))
     ),
-    text: `${hiLine(r)}\n\n${line}\n${r.dateLabel}\n\n${next}\n\n${cta}: ${statusUrl(r)}\n\n${byeText(r)}`,
+    text: `${hiLine(r)}\n\n${line}\n${r.dateLabel}${passText(r) ? `\n${passText(r)}` : ""}\n\n${next}\n\n${cta}: ${statusUrl(r)}\n\n${byeText(r)}`,
   };
 }
 
