@@ -672,5 +672,14 @@
       "waitlist": "Waitlist",
       "cancelled": "Cancelled"
     }
+  },
+  "MyQuizzes": {
+    "title": "Quiz results",
+    "back": "← My account",
+    "empty": "No quiz results yet",
+    "emptyText": "Take a quiz and your results will be kept here.",
+    "take": "Take a quiz",
+    "retake": "Retake",
+    "result": "Your result"
   }
 }

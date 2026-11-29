@@ -672,5 +672,14 @@
       "waitlist": "Liste d’attente",
       "cancelled": "Annulé"
     }
+  },
+  "MyQuizzes": {
+    "title": "Résultats de quiz",
+    "back": "← Mon compte",
+    "empty": "Aucun résultat de quiz pour l’instant",
+    "emptyText": "Faites un quiz et vos résultats seront conservés ici.",
+    "take": "Faire un quiz",
+    "retake": "Refaire",
+    "result": "Votre résultat"
   }
 }

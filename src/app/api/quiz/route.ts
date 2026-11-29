@@ -6,6 +6,8 @@ import { getQuizBySlug } from "@/lib/quiz/cms";
 import { scoreQuiz } from "@/lib/quiz/model";
 import { sequenceFor, skinTarget } from "@/lib/skin-quiz";
 import { subscribeQuizTaker } from "@/lib/brevo";
+import { saveQuizResult } from "@/lib/quiz-history";
+import { getSessionUser } from "@/lib/session";
 
 /**
  * A finished quiz → an email to the team with the person's details, result and every answer.
@@ -34,6 +36,20 @@ export async function POST(req: Request) {
 
   const chosen = (picked as number[]).map((a, i) => quiz.questions[i].answers[a]);
   const score = scoreQuiz(quiz.outcomes.length, chosen.map((c) => c.outcome));
+
+  // Keep the result so it shows in their history in My account (linked to the account when they are signed in).
+  const account = await getSessionUser().catch(() => null);
+  await saveQuizResult({
+    email: body.email,
+    userId: account?.id,
+    firstName,
+    quizSlug: quiz.slug,
+    quizTitle: quiz.title,
+    language: body.locale === "fr" ? "fr" : "en",
+    winners: score.winners,
+    outcomeNames: quiz.outcomes.map((o) => o.name),
+    balance: score.percents,
+  });
 
   // Newsletter box ticked: sign them up in Brevo (double opt-in, so only once they confirm).
   // For the skin quiz they also join the Brevo list for their result, which starts that result's

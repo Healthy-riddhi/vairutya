@@ -249,7 +249,7 @@ export function AccountClient({ user }: { user: SessionUser }) {
             <button
               key={tab.key}
               type="button"
-              onClick={() => (tab.key === "orders" || tab.key === "workshops" ? router.push(`/account/${tab.key}`) : setActiveTab(tab.key))}
+              onClick={() => (tab.key === "orders" || tab.key === "workshops" || tab.key === "quizzes" ? router.push(`/account/${tab.key}`) : setActiveTab(tab.key))}
               className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-5 py-2.5 text-[13px] font-semibold transition-colors ${
                 active ? "border-teal text-teal" : "border-transparent text-ink-muted"
               }`}
@@ -287,15 +287,6 @@ export function AccountClient({ user }: { user: SessionUser }) {
               );
             })}
           </div>
-        </div>
-      )}
-
-      {activeTab === "quizzes" && (
-        <div className="rounded-2xl border border-line/20 bg-white px-6 py-12 text-center">
-          <HelpCircle size={30} strokeWidth={1.5} className="mx-auto mb-3 text-ink-muted" />
-          <p className="mb-1 font-display text-base font-semibold text-ink">{t("noQuiz")}</p>
-          <p className="mb-5 text-sm text-ink-muted">{t("noQuizText")}</p>
-          <Link href="/quiz" className="btn-primary inline-block !rounded-full">{t("takeQuiz")}</Link>
         </div>
       )}
 
