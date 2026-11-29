@@ -106,6 +106,8 @@ export type WorkshopDetail = {
   category: string;
   title: string;
   heroImage: string;
+  /** Width ÷ height of the banner image, when Strapi knows it. The banner takes this shape so the picture isn't cropped. */
+  heroRatio?: number;
   durationLabel: string;
   priceLabel: string;
   /** The price in paise / cents for this visitor's site (rupees on the English site, euros on the French one). 0 = free. */

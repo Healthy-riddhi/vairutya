@@ -241,6 +241,7 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       title: w.title,
       description: w.description ?? "",
       heroImage: mediaUrl(w.heroImage) ?? PLACEHOLDER,
+      heroRatio: w.heroImage?.width && w.heroImage?.height ? w.heroImage.width / w.heroImage.height : undefined,
       durationLabel: w.durationLabel ?? "",
       // The typed label wins; otherwise the price is shown from the numbers
       priceLabel: w.priceLabel || (priceMinor ? `${passes && passes.length > 1 ? `${from} ` : ""}${formatMinor(priceMinor, currency)}` : ""),

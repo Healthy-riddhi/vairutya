@@ -157,16 +157,26 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
   return (
     <div>
       {/* Hero */}
-      <div className="relative h-[320px] overflow-hidden sm:h-[380px]">
-        <Image
-          src={workshop.heroImage}
-          alt={workshop.title}
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-        <div className="absolute bottom-0 left-0 max-w-[700px] px-6 py-8 text-white sm:px-10">
+      {/*
+        The banner takes the shape of its image (between 2:1 and 3.2:1), so a 2:1 picture shows whole.
+        Very wide screens cap the height and trim a little from the bottom. On phones the title sits
+        below the picture instead of covering it.
+      */}
+      <div className="relative bg-black">
+        <div
+          className="relative w-full overflow-hidden sm:max-h-[720px]"
+          style={{ aspectRatio: Math.min(3.2, Math.max(2, workshop.heroRatio ?? 3.2)) }}
+        >
+          <Image
+            src={workshop.heroImage}
+            alt={workshop.title}
+            fill
+            sizes="100vw"
+            className="object-cover object-[50%_25%]"
+          />
+          <div className="absolute inset-0 hidden bg-gradient-to-t from-black/85 via-black/15 to-transparent sm:block" />
+        </div>
+        <div className="max-w-[700px] px-6 py-6 text-white sm:absolute sm:bottom-0 sm:left-0 sm:px-10 sm:py-8">
           <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b6f6c8]">
             {workshop.category}
           </span>
