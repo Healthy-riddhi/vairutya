@@ -681,5 +681,47 @@
     "take": "Take a quiz",
     "retake": "Retake",
     "result": "Your result"
+  },
+  "Seo": {
+    "about": {
+      "title": "About Us",
+      "description": "Vairutya is an artisanal studio for mindful living, where ancestral wisdom meets contemporary restraint. Designed in France. Blooming in India."
+    },
+    "science": {
+      "title": "Our Science",
+      "description": "Every Vairutya recommendation rests on modern nutritional and biological research and the Ayurvedic understanding of the doshas."
+    },
+    "shop": {
+      "title": "Shop Ayurvedic Wellness Essentials",
+      "description": "Thoughtfully formulated Ayurvedic essentials and mindful everyday objects, rooted in tradition."
+    },
+    "blog": {
+      "title": "Ayurveda & Wellness Insights",
+      "description": "Insights rooted in Ayurveda and modern wellness science."
+    },
+    "recipes": {
+      "title": "Ayurvedic Recipes",
+      "description": "Simple, nourishing recipes rooted in Ayurvedic principles."
+    },
+    "workshops": {
+      "title": "Ayurveda Workshops",
+      "description": "Guided experiences rooted in Ayurveda and modern wellness, designed to help you understand yourself more deeply and live more intentionally."
+    },
+    "contact": {
+      "title": "Contact Us",
+      "description": "Questions about a product, a workshop, or just want to say hello? We’d love to hear from you."
+    },
+    "careers": {
+      "title": "Careers",
+      "description": "Careers at Vairutya, an artisanal studio for mindful living, designed in France and blooming in India."
+    },
+    "quizzes": {
+      "title": "Ayurveda Quizzes",
+      "description": "Short Ayurveda-based quizzes that translate Vata, Pitta and Kapha into practical insights about your body, skin and daily rhythm."
+    },
+    "consultation": {
+      "title": "Book a Consultation",
+      "description": "Book a personal consultation with Vairutya."
+    }
   }
 }

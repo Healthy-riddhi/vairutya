@@ -1,3 +1,8 @@
+import { seo } from "@/lib/seo";
+
+export const generateMetadata = () =>
+  seo({ locale: "en", path: "/cookies", title: "Cookie Settings — Vairutya", description: "What cookies Vairutya’s website uses and how you can manage them.", languages: ["en"] });
+
 export default function CookiesPage() {
   return (
     <div className="mx-auto max-w-[720px] px-6 py-16 pb-24">

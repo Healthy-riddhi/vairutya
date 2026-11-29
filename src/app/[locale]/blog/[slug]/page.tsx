@@ -3,7 +3,29 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { RichBlock } from "@/components/ui/RichText";
-import { getArticleBySlug } from "@/lib/content";
+import type { Metadata } from "next";
+import { getArticleBySlug, getArticleCards } from "@/lib/content";
+import { seo } from "@/lib/seo";
+import { pageUrl, SITE_URL } from "@/lib/site-url";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const locale = await getLocale();
+  const [article, cards] = await Promise.all([getArticleBySlug(slug, locale), getArticleCards(locale)]);
+  if (!article) return {};
+  return seo({
+    locale,
+    path: `/blog/${slug}`,
+    title: `${article.title} — Vairutya`,
+    // The short summary you write in Strapi; the first paragraph if there is none
+    description: cards.find((c) => c.slug === slug)?.excerpt || article.sections.find((s) => s.paragraphs.length)?.paragraphs[0],
+    image: article.heroImage,
+    type: "article",
+  });
+}
 
 export default async function BlogArticlePage({
   params,
@@ -15,8 +37,21 @@ export default async function BlogArticlePage({
 
   if (!article) notFound();
 
+  const locale = await getLocale();
   return (
     <div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: article.title,
+          image: [article.heroImage],
+          author: { "@type": "Organization", name: "Vairutya" },
+          publisher: { "@type": "Organization", name: "Vairutya", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.png` } },
+          mainEntityOfPage: pageUrl(locale === "fr" ? "fr" : "en", `/blog/${slug}`),
+          inLanguage: locale === "fr" ? "fr" : "en",
+        }}
+      />
       {/* Hero */}
       <div className="relative h-[280px] overflow-hidden sm:h-[320px]">
         <Image

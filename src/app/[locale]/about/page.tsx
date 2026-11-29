@@ -1,4 +1,7 @@
+import { pageSeo } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
+
+export const generateMetadata = () => pageSeo("about", "/about");
 
 export default async function AboutPage() {
   const t = await getTranslations("About");

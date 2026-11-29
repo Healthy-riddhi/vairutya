@@ -1,10 +1,20 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { seo } from "@/lib/seo";
 import { ConsultationClient } from "./ConsultationClient";
 import { getConsultationPage } from "@/lib/content";
 import { getBookingInfo } from "@/lib/consultation-api";
 import { localizePackages } from "@/lib/consultation-packages";
 
 export const dynamic = "force-dynamic"; // open slots change as people book
+
+export async function generateMetadata() {
+  const locale = await getLocale();
+  const s = await getTranslations({ locale, namespace: "Seo" });
+  // The description is the intro you wrote in Strapi (French one if there is, otherwise English)
+  const fr = locale !== "en" ? await getConsultationPage(locale).catch(() => null) : null;
+  const copy = fr ?? (await getConsultationPage("en").catch(() => null));
+  return seo({ locale, path: "/consultation", title: `${s("consultation.title")} — Vairutya`, description: copy?.intro || s("consultation.description") });
+}
 
 export default async function ConsultationPage() {
   const locale = await getLocale();

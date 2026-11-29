@@ -5,6 +5,11 @@ import { UpcomingWorkshops } from "@/components/home/UpcomingWorkshops";
 import { ExpertInsights } from "@/components/home/ExpertInsights";
 import { NewsletterLargeForm } from "@/components/ui/NewsletterLargeForm";
 import { strapiGet, mediaUrl, type StrapiMedia } from "@/lib/strapi";
+import { getLocale, getTranslations } from "next-intl/server";
+import { seo } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site-url";
+import { getBusinessDetails } from "@/lib/business";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 type CmsSlide = {
   image?: StrapiMedia | null;
@@ -45,10 +50,27 @@ async function getHeroSlides(): Promise<HeroSlide[]> {
   }
 }
 
+export async function generateMetadata() {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return seo({ locale, path: "", title: t("title"), description: t("description") });
+}
+
 export default async function HomePage() {
-  const slides = await getHeroSlides();
+  const [slides, business] = await Promise.all([getHeroSlides(), getBusinessDetails()]);
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Vairutya",
+          url: SITE_URL,
+          logo: `${SITE_URL}/icon.png`,
+          email: business.email,
+        }}
+      />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: "Vairutya", url: SITE_URL }} />
       <HeroCarousel slides={slides} />
       <PopularProducts />
       <ExpertGuidance />

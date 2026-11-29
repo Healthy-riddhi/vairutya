@@ -1,7 +1,10 @@
+import { pageSeo } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
 import { Sparkles, ChefHat, ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getWorkshops } from "@/lib/content";
+
+export const generateMetadata = () => pageSeo("workshops", "/workshops");
 
 export default async function WorkshopsListPage() {
   const t = await getTranslations("Workshops");

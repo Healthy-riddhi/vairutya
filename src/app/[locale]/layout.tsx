@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/lib/cart/CartContext";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site-url";
 
 // Fonts are bundled in src/fonts (no network needed at build time).
 const manrope = localFont({
@@ -43,7 +44,7 @@ type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta" });
-  return { title: t("title"), description: t("description") };
+  return { metadataBase: new URL(SITE_URL), title: t("title"), description: t("description") };
 }
 
 export default async function RootLayout({ children, params }: Props) {

@@ -1,3 +1,8 @@
+import { seo } from "@/lib/seo";
+
+export const generateMetadata = () =>
+  seo({ locale: "en", path: "/terms", title: "Terms of Service — Vairutya", description: "The terms that apply when you use Vairutya’s website, shop, workshops and consultations.", languages: ["en"] });
+
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-[720px] px-6 py-16 pb-24">

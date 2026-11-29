@@ -1,10 +1,11 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { seo } from "@/lib/seo";
 import { PolicyPage } from "@/components/ui/PolicyPage";
 import { getBusinessDetails } from "@/lib/business";
 
 export async function generateMetadata() {
   const t = await getTranslations("Refund");
-  return { title: `${t("title")} — Vairutya` };
+  return seo({ locale: await getLocale(), path: "/refund-policy", title: `${t("title")} — Vairutya`, description: t("refund") });
 }
 
 export default async function RefundPolicyPage() {

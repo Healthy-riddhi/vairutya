@@ -1,3 +1,8 @@
+import { seo } from "@/lib/seo";
+
+export const generateMetadata = () =>
+  seo({ locale: "en", path: "/privacy", title: "Privacy Policy — Vairutya", description: "How Vairutya collects, uses and protects your personal information.", languages: ["en"] });
+
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-[720px] px-6 py-16 pb-24">

@@ -2,13 +2,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { HelpCircle, Accessibility, Smile, Heart, Leaf, Sparkles, ArrowRight } from "lucide-react";
 import { getQuizzes } from "@/lib/quiz/cms";
+import { seo } from "@/lib/seo";
 import type { Quiz } from "@/lib/quiz/model";
 
 const ICONS = { help: HelpCircle, body: Accessibility, skin: Smile, heart: Heart, leaf: Leaf, sparkles: Sparkles } as const;
 
 export async function generateMetadata() {
+  const locale = await getLocale();
   const t = await getTranslations("Quiz");
-  return { title: t("metaTitle") };
+  const s = await getTranslations({ locale, namespace: "Seo" });
+  return seo({ locale, path: "/quiz", title: t("metaTitle"), description: s("quizzes.description") });
 }
 
 export default async function QuizListPage() {

@@ -1,6 +1,9 @@
+import { pageSeo } from "@/lib/seo";
 import { getLocale, getTranslations } from "next-intl/server";
 import { RecipeBook } from "@/components/recipes/RecipeBook";
 import { getRecipes } from "@/lib/content";
+
+export const generateMetadata = () => pageSeo("recipes", "/recipes");
 
 export default async function RecipesListPage() {
   const t = await getTranslations("Recipes");

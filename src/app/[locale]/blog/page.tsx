@@ -1,7 +1,10 @@
+import { pageSeo } from "@/lib/seo";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BlogScrollCard } from "@/components/ui/BlogScrollCard";
 import { HScroller } from "@/components/ui/HScroller";
 import { getArticleCards } from "@/lib/content";
+
+export const generateMetadata = () => pageSeo("blog", "/blog");
 
 export default async function BlogListPage() {
   const t = await getTranslations("Home");
