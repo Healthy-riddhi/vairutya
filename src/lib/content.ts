@@ -46,6 +46,8 @@ async function fetchMerged<T extends { documentId: string }>(
     if (!t) return b;
     const out: Record<string, unknown> = { ...b };
     for (const [k, v] of Object.entries(t)) if (filled(v)) out[k] = v;
+    // The address is shared by both languages: never let a French entry change it, or /fr/... would 404
+    if ("slug" in b) out.slug = (b as { slug?: unknown }).slug;
     return out as T;
   });
 }
