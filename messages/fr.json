@@ -162,7 +162,8 @@
     "view": "Voir la commande",
     "keep": "Continuer mes achats",
     "myOrders": "Mes commandes",
-    "completePayment": "Finaliser le paiement"
+    "completePayment": "Finaliser le paiement",
+    "backToAccount": "← Mon compte"
   },
   "Status": {
     "pending_payment": "En attente de paiement",

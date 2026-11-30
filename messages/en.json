@@ -162,7 +162,8 @@
     "view": "View order",
     "keep": "Keep shopping",
     "myOrders": "My orders",
-    "completePayment": "Complete payment"
+    "completePayment": "Complete payment",
+    "backToAccount": "← My account"
   },
   "Status": {
     "pending_payment": "Awaiting payment",

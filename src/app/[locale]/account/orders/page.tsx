@@ -17,6 +17,7 @@ export default async function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-[720px] px-6 py-10 pb-24">
+      <Link href="/account" className="mb-5 inline-block text-sm text-ink-muted underline">{t("backToAccount")}</Link>
       <h1 className="mb-8 font-serif text-3xl font-medium text-ink">{t("title")}</h1>
       {orders.length === 0 ? (
         <div className="rounded-2xl border border-line/20 bg-white p-8 text-center">
