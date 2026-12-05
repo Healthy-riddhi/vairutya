@@ -13,7 +13,8 @@ const SELECTS = [
   { key: "motivation", label: "motivation", opts: "motivations", placeholder: "select" },
 ] as const;
 
-// The Hair quiz has its own option lists (age bands, identity and motivation wording).
+// The Hair and Body Type quizzes have their own option lists (age bands, identity and motivation wording).
+const FULL_PROFILE_QUIZZES = ["hair-dosha", "ayurvedic-body-type"];
 const HAIR_OPTS: Record<string, string> = {
   ageGroup: "hairAges",
   identity: "hairIdentities",
@@ -100,9 +101,9 @@ export function AboutYouForm({
           <input type="email" required placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="field h-14 rounded-xl" />
         </div>
 
-        {SELECTS.filter((s) => s.key !== "motivation" || quiz.slug === "hair-dosha").map(({ key, label, opts, placeholder }) => {
+        {SELECTS.filter((s) => s.key !== "motivation" || FULL_PROFILE_QUIZZES.includes(quiz.slug)).map(({ key, label, opts, placeholder }) => {
           const value = values[key] ?? "";
-          const isHair = quiz.slug === "hair-dosha";
+          const isHair = FULL_PROFILE_QUIZZES.includes(quiz.slug);
           const options = Object.values(t.raw(isHair ? HAIR_OPTS[key] ?? opts : opts) as Record<string, string>);
           return (
             <div key={key}>
