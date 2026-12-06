@@ -38,6 +38,8 @@ export type Quiz = {
   description: string;
   instructions: string;
   icon: string;
+  /** Cover photo for the quiz list; null until one is uploaded in Strapi. */
+  image: string | null;
   resultTitle: string;
   profileTitle: string;
   balanceTitle: string;

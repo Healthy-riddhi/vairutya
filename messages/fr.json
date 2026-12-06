@@ -427,6 +427,7 @@
     "listIntro": "Chaque quiz s’appuie sur la sagesse ayurvédique et la science moderne du bien-être. Faites-en un pour commencer à mieux vous comprendre.",
     "empty": "Aucun quiz disponible pour le moment. Revenez bientôt.",
     "start": "Commencer le quiz",
+    "questionsMeta": "{n} questions · environ {m} min",
     "metaTitle": "Quiz — Vairutya",
     "close": "Fermer le quiz",
     "question": "Question {n} sur {total}",

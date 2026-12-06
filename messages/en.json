@@ -427,6 +427,7 @@
     "listIntro": "Each quiz is rooted in Ayurvedic wisdom and modern wellness science. Take one to begin understanding yourself more deeply.",
     "empty": "No quizzes available right now. Please check back soon.",
     "start": "Start quiz",
+    "questionsMeta": "{n} questions · about {m} min",
     "metaTitle": "Quizzes — Vairutya",
     "close": "Close quiz",
     "question": "Question {n} of {total}",

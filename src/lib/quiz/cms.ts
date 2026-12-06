@@ -6,6 +6,7 @@ type RawQuiz = {
   title?: string;
   description?: string | null;
   icon?: string | null;
+  image?: StrapiMedia | null;
   resultTitle?: string | null;
   profileTitle?: string | null;
   balanceTitle?: string | null;
@@ -109,6 +110,7 @@ function mapQuiz(r: RawQuiz): Quiz | null {
     title: r.title ?? r.slug,
     description: r.description ?? "",
     icon: r.icon ?? "help",
+    image: mediaUrl(r.image),
     resultTitle: r.resultTitle || "Your Result",
     profileTitle: r.profileTitle || "Your Profile",
     balanceTitle: r.balanceTitle || "Your Balance",
@@ -123,6 +125,7 @@ function mapQuiz(r: RawQuiz): Quiz | null {
 async function fetchRaw(locale: string): Promise<RawQuiz[]> {
   const query = [
     `locale=${locale}`,
+    "populate[image]=true",
     "sort[0]=createdAt:asc",
     "pagination[pageSize]=100",
     "populate[questions][populate][answers]=true",
@@ -140,7 +143,11 @@ export async function getQuizzes(locale = "en"): Promise<Quiz[]> {
   if (locale !== "en") {
     const tr = await fetchRaw(locale).catch(() => [] as RawQuiz[]);
     const bySlug = new Map(tr.map((q) => [q.slug, q]));
-    raws = base.map((b) => bySlug.get(b.slug) ?? b);
+    // The cover photo is the same in every language, so a French quiz without one borrows the English photo.
+    raws = base.map((b) => {
+      const f = bySlug.get(b.slug);
+      return f ? { ...f, image: f.image ?? b.image } : b;
+    });
   }
   return raws.map(mapQuiz).filter((q): q is Quiz => q !== null);
 }
