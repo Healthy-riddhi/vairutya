@@ -89,7 +89,7 @@ export function AboutYouForm({
   }
 
   return (
-    <div className="w-full max-w-[620px]">
+    <div className="q-in-fwd w-full max-w-[620px]">
       <h2 className="mb-9 text-center font-serif text-4xl font-medium tracking-[0.01em] text-ink">{t("aboutTitle")}</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div>

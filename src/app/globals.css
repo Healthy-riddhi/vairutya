@@ -411,3 +411,36 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* ==========================================================================
+   Quiz — question transitions, answer reveals and result animations
+   ========================================================================== */
+@keyframes q-in-fwd {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes q-in-back {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes q-opt-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes q-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes q-check {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .q-in-fwd  { animation: q-in-fwd 380ms cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+  .q-in-back { animation: q-in-back 380ms cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+  .q-opt-in  { animation: q-opt-in 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+  .q-pop     { animation: q-pop 320ms ease-out; }
+  .q-check   { animation: q-check 220ms ease-out both; }
+}

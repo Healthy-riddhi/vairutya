@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -44,15 +47,34 @@ function Lines({ body }: { body: string }) {
   );
 }
 
+/** 0 → 1 over `ms`, eased out. Jumps straight to 1 when the person prefers reduced motion. */
+function useReveal(ms = 900) {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const start = performance.now() + 250; // let the card fade in first
+    const tick = (now: number) => {
+      const x = reduce ? 1 : Math.min(1, Math.max(0, (now - start) / ms));
+      setP(1 - Math.pow(1 - x, 3));
+      if (x < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ms]);
+  return p;
+}
+
 export function QuizResults({ quiz, score, onRetake }: { quiz: Quiz; score: QuizScore; onRetake: () => void }) {
   const t = useTranslations("Quiz");
+  const reveal = useReveal();
   const d = quiz.outcomes[score.winner];
   const result = pickResult(quiz, score);
   const products = result?.products.length ? result.products : d.products.length ? d.products : DEFAULT_PRODUCTS;
 
   return (
     <div className="w-full max-w-[560px]">
-      <div className="rounded-2xl border border-line bg-white p-7">
+      <div className="q-in-fwd rounded-2xl border border-line bg-white p-7">
         <h2 className="mb-5 text-center font-serif text-[26px] font-medium text-ink">{quiz.resultTitle}</h2>
 
         <p className="mb-4 font-display text-lg font-bold" style={{ color: d.color }}>
@@ -100,11 +122,11 @@ export function QuizResults({ quiz, score, onRetake }: { quiz: Quiz; score: Quiz
               <span className="w-12 shrink-0 text-[13px] text-ink">{o.name}</span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eee]">
                 <div
-                  className="h-full rounded-full transition-[width] duration-700"
-                  style={{ width: `${score.percents[i]}%`, backgroundColor: o.color }}
+                  className="h-full rounded-full"
+                  style={{ width: `${score.percents[i] * reveal}%`, backgroundColor: o.color }}
                 />
               </div>
-              <span className="w-9 shrink-0 text-right text-[13px] text-ink-muted">{score.percents[i]}%</span>
+              <span className="w-9 shrink-0 text-right text-[13px] text-ink-muted">{Math.round(score.percents[i] * reveal)}%</span>
             </div>
           ))}
         </div>
