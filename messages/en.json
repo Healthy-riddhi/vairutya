@@ -440,6 +440,7 @@
     "keyboardHint": "Tip: press A, B, C… to answer, and ← → to move between questions.",
     "suggested": "Suggested Products",
     "retake": "Retake Quiz",
+    "moreQuizzes": "Try another quiz",
     "aboutTitle": "About you",
     "firstName": "First name *",
     "firstNamePh": "First name",
