@@ -159,14 +159,15 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
     <div>
       {/* Hero */}
       {/*
-        The banner takes the shape of its image (between 2:1 and 3.2:1), so a 2:1 picture shows whole.
+        Every workshop banner is the same 2:1 frame (the Skin banner is 2400 x 1200), whatever shape the picture
+        uploaded in Strapi has: a different shape is trimmed to fit (more from the bottom than the top) rather than changing the banner's size.
         Very wide screens cap the height and trim a little from the bottom. On phones the title sits
         below the picture instead of covering it.
       */}
       <div className="relative bg-black">
         <div
           className="relative w-full overflow-hidden sm:max-h-[720px]"
-          style={{ aspectRatio: Math.min(3.2, Math.max(2, workshop.heroRatio ?? 3.2)) }}
+          style={{ aspectRatio: 2 }}
         >
           <Image
             src={workshop.heroImage}
