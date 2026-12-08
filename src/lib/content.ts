@@ -187,6 +187,7 @@ type StrapiWorkshop = {
   category?: string;
   description?: string;
   heroImage?: StrapiMedia | null;
+  gallery?: StrapiMedia[] | null;
   schedule?: string;
   ctaLabel?: string;
   durationLabel?: string;
@@ -209,6 +210,7 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
     "sort[0]=createdAt:asc",
     "pagination[pageSize]=100",
     "populate[heroImage]=true",
+    "populate[gallery]=true",
     "populate[menu]=true",
     "populate[notes]=true",
     "populate[dates]=true",
@@ -235,6 +237,10 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
     const lowestPass = passes?.length ? Math.min(...passes.map((p) => p.priceMinor)) : 0;
     const priceMinor = passes ? lowestPass : toMinor(currency === "EUR" ? w.priceEur : w.priceInr);
     const from = locale === "fr" ? "À partir de" : "From";
+    const gallery = (w.gallery ?? []).flatMap((m) => {
+      const src = mediaUrl(m);
+      return src ? [{ src, alt: m.alternativeText || w.title, width: m.width ?? 1600, height: m.height ?? 1000 }] : [];
+    });
     return {
       id: w.documentId,
       slug: w.slug,
@@ -250,6 +256,7 @@ export async function getWorkshops(locale = "en"): Promise<WorkshopFull[]> {
       priceMinor,
       currency,
       about: paragraphs(w.about),
+      gallery: gallery.length ? gallery : undefined,
       menuTitle: w.menuTitle || undefined,
       menuNumbered: w.menuNumbered === true,
       menu: w.menu?.length ? lines(w.menu) : undefined,

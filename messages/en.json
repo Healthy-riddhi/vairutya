@@ -566,7 +566,11 @@
     "seatOne": "1 seat",
     "seatMany": "{count} seats",
     "noPasses": "Booking for this workshop isn’t open on this site yet. Please check back soon.",
-    "errChoice": "That time or pass is no longer available. Please choose again."
+    "errChoice": "That time or pass is no longer available. Please choose again.",
+    "photoOpen": "Open photo {n} of {total}",
+    "photoClose": "Close",
+    "photoPrev": "Previous photo",
+    "photoNext": "Next photo"
   },
   "ConsultationStatus": {
     "confirmedTitle": "Your consultation is confirmed",

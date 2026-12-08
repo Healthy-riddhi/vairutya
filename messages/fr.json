@@ -566,7 +566,11 @@
     "seatOne": "1 place",
     "seatMany": "{count} places",
     "noPasses": "Les réservations pour cet atelier ne sont pas encore ouvertes sur ce site. Revenez bientôt.",
-    "errChoice": "Cet horaire ou cette formule n’est plus disponible. Veuillez choisir à nouveau."
+    "errChoice": "Cet horaire ou cette formule n’est plus disponible. Veuillez choisir à nouveau.",
+    "photoOpen": "Ouvrir la photo {n} sur {total}",
+    "photoClose": "Fermer",
+    "photoPrev": "Photo précédente",
+    "photoNext": "Photo suivante"
   },
   "ConsultationStatus": {
     "confirmedTitle": "Votre consultation est confirmée",

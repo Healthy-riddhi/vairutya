@@ -139,6 +139,8 @@ export type WorkshopFull = WorkshopDetail & {
   menuTitle?: string;
   /** Show 1, 2, 3 beside the list lines instead of dots. */
   menuNumbered?: boolean;
+  /** Photos shown with the About text. Empty: none. */
+  gallery?: { src: string; alt: string; width: number; height: number }[];
 };
 
 export type ConsultationContent = {

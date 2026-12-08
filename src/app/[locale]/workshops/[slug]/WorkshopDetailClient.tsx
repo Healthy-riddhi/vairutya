@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Clock, Tag, UtensilsCrossed, ListChecks, Circle, CheckCircle2 } from "lucide-react";
 import type { WorkshopFull } from "@/types/content";
 import { formatMinor } from "@/lib/money";
+import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { loadRazorpay, type PaymentResponse } from "@/lib/razorpay-client";
 
 /** Turns **bold** in a line of text into bold type. Nothing else is interpreted. */
@@ -205,6 +206,11 @@ export function WorkshopDetailClient({ workshop }: { workshop: WorkshopFull }) {
               {p}
             </p>
           ))}
+          {workshop.gallery && (
+            <div className="mt-6">
+              <PhotoGallery photos={workshop.gallery} />
+            </div>
+          )}
         </div>
 
         {/* Menu (or a custom list such as "The Experience Flow") */}
