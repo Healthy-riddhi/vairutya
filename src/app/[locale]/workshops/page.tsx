@@ -36,8 +36,9 @@ export default async function WorkshopsListPage() {
               style={{ animationDelay: `${idx * 90}ms` }}
               className="q-opt-in group flex flex-col overflow-hidden rounded-sm border border-line/30 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]"
             >
-              {/* Cover photo: the workshop's banner, with its category on top and the icon as a badge */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone">
+              {/* Cover photo: the workshop's banner in the same 2:1 frame as the banner itself, so its own text is never trimmed.
+                  Nothing is laid over it, because banners carry their own title text. */}
+              <div className="relative aspect-[2/1] w-full overflow-hidden bg-stone">
                 <Image
                   src={w.heroImage}
                   alt={w.title}
@@ -46,17 +47,14 @@ export default async function WorkshopsListPage() {
                   priority={idx < 2}
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
-                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-teal shadow-sm">
-                  {w.listTag}
-                </span>
-                <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-teal shadow-sm">
-                  <Icon size={20} strokeWidth={1.75} />
-                </span>
               </div>
 
               <div className="flex flex-1 flex-col gap-3 p-6">
                 <div className="flex-1">
+                  <p className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-teal">
+                    <Icon size={15} strokeWidth={1.75} />
+                    {w.listTag}
+                  </p>
                   <p className="mb-2 font-display text-lg font-bold leading-snug text-ink">{w.title}</p>
                   <p className="line-clamp-3 text-sm leading-relaxed text-ink-muted">{w.description}</p>
                 </div>
